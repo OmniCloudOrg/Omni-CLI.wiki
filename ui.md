@@ -22,6 +22,7 @@ pub struct PremiumUI {
     pub term: Term,
     pub multi_progress: MultiProgress,
     pub theme: ColorfulTheme,
+    pub api_client: ApiClient,
 }
 ```
 

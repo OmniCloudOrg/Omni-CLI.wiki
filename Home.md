@@ -16,4 +16,5 @@ This wiki contains automatically generated documentation from the Rust codebase.
 * [commands_init_env](commands_init_env)
 * [commands_logs](commands_logs)
 * [commands_up](commands_up)
+* [api_client](api_client)
 * [ui](ui)
