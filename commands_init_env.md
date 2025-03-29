@@ -6,9 +6,13 @@ Path: `src/commands/init_env.rs`
 
 * [struct SshHost](#struct-SshHost)
 * [struct CloudConfig](#struct-CloudConfig)
+* [struct HostDeploymentStatus](#struct-HostDeploymentStatus)
+* [struct ServiceStatus](#struct-ServiceStatus)
 * [async fn init_environment](#async-fn-init_environment)
 * [async fn list_ssh_hosts](#async-fn-list_ssh_hosts)
-* [async fn orchestrator_status](#async-fn-orchestrator_status)
+* [async fn restart_service](#async-fn-restart_service)
+* [async fn view_service_logs](#async-fn-view_service_logs)
+* [async fn trigger_backup](#async-fn-trigger_backup)
 
 ## Public Items
 
@@ -41,6 +45,36 @@ pub struct CloudConfig {
     enable_monitoring: bool,
     enable_backups: bool,
     backup_retention_days: u32,
+}
+```
+
+### struct HostDeploymentStatus
+
+#### Definition
+
+```rust
+pub struct HostDeploymentStatus {
+    host: String,
+    status: String,
+    services: Vec<ServiceStatus>,
+    current_step: String,
+    progress: u8,
+    error: Option<String>,
+    completed: bool,
+}
+```
+
+### struct ServiceStatus
+
+#### Definition
+
+```rust
+pub struct ServiceStatus {
+    name: String,
+    status: String,
+    uptime: Option<String>,
+    cpu: Option<String>,
+    memory: Option<String>,
 }
 ```
 
@@ -105,32 +139,93 @@ pub struct CloudConfig {
 }
 ```
 
-### async fn orchestrator_status
+### async fn restart_service
 
 #### Definition
 
 ```rust
-    pub async fn orchestrator_status(&self) -> Result<()> {
+    pub async fn restart_service(&self, host_name: &str, service_name: &str) -> Result<()> {
         let config_path = "config/cloud-config.json";
-
-        if !Path::new(config_path).exists() {
-            println!(
-                "{}",
-                style("No cloud configuration found. Run 'omni init' first.").yellow()
-            );
-            return Ok(());
-        }
-
         let config_json =
             fs::read_to_string(config_path).context("Failed to read configuration file")?;
         let config: CloudConfig =
             serde_json::from_str(&config_json).context("Failed to parse configuration")?;
 
-        println!("\n{}", style("🔍 OmniOrchestrator Status").cyan().bold());
         println!(
-            "Cloud: {} ({})",
-            style(&config.cloud_name).green(),
-            &config.region
+            "\n{}",
+            style(format!(
+                "🔄 Restarting service {} on host {}",
+                service_name, host_name
+            ))
+            .cyan()
+            .bold()
+        );
+
+        match self
+            .api_client
+            .post::<_, ApiResponse>(
+                &format!(
+    // ... function definition continues
+    // ... function body
+}
+```
+
+### async fn view_service_logs
+
+#### Definition
+
+```rust
+    pub async fn view_service_logs(&self, host_name: &str, service_name: &str) -> Result<()> {
+        let config_path = "config/cloud-config.json";
+        let config_json =
+            fs::read_to_string(config_path).context("Failed to read configuration file")?;
+        let config: CloudConfig =
+            serde_json::from_str(&config_json).context("Failed to parse configuration")?;
+
+        println!(
+            "\n{}",
+            style(format!(
+                "📜 Logs for service {} on host {}",
+                service_name, host_name
+            ))
+            .cyan()
+            .bold()
+        );
+
+        match self
+            .api_client
+            .get::<ApiResponse>(&format!(
+                "/platforms/{}/hosts/{}/services/{}/logs",
+    // ... function body
+}
+```
+
+### async fn trigger_backup
+
+#### Definition
+
+```rust
+    pub async fn trigger_backup(&self) -> Result<()> {
+        let config_path = "config/cloud-config.json";
+        let config_json =
+            fs::read_to_string(config_path).context("Failed to read configuration file")?;
+        let config: CloudConfig =
+            serde_json::from_str(&config_json).context("Failed to parse configuration")?;
+
+        if !config.enable_backups {
+            println!(
+                "{}",
+                style("Backups are not enabled for this cloud environment.").yellow()
+            );
+            return Ok(());
+        }
+
+        println!(
+            "\n{}",
+            style("💾 Triggering immediate backup").cyan().bold()
+        );
+
+        match self
     // ... function definition continues
     // ... function body
 }
