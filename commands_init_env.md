@@ -25,7 +25,7 @@ pub struct SshHost {
     name: String,
     hostname: String,
     username: String,
-    password: String,
+    password: Option<String>,
     port: u16,
     identity_file: Option<String>,
     is_bastion: bool,
